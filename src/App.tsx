@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
+  AppWindow,
   ArrowRight,
   Bell,
   Check,
@@ -14,6 +15,7 @@ import {
   Plus,
   Search,
   Trash2,
+  UserPlus,
   Users,
   X,
 } from "lucide-react";
@@ -50,6 +52,11 @@ const navigation = {
   Sessions: History,
 };
 const actions = ["Create a team", "Onboard an app", "Join a team"];
+const starts = [
+  { icon: Users, title: actions[0], text: "You become the lead." },
+  { icon: AppWindow, title: actions[1], text: "Add its runbook and access." },
+  { icon: UserPlus, title: actions[2], text: "Ask to support an existing team." },
+];
 const examples: {
   label: string;
   mode: Mode;
@@ -57,20 +64,20 @@ const examples: {
   prompt: string;
 }[] = [
   {
-    label: "Triage INC0012845",
+    label: "Login failures",
     mode: "Agent",
     pattern: /Salesforce/,
     prompt:
       "Investigate Salesforce login failures in INC0012845 and draft a handoff.",
   },
   {
-    label: "Plan CHG003421",
+    label: "Maintenance window",
     mode: "Plan",
     pattern: /Workday/,
     prompt: "Plan Workday change CHG003421 so it stays clear of payroll.",
   },
   {
-    label: "Review SAP batch jobs",
+    label: "Failed batch jobs",
     mode: "Agent",
     pattern: /SAP/,
     prompt:
@@ -297,11 +304,7 @@ export default function App() {
   );
   const status = (
     <p className="status">
-      {data.sample ? "Sample workspace · " : ""}
-      Sample harness
-      {data.live
-        ? " · OpenAI is calling the sample catalog"
-        : " · export OPENAI_API_KEY and restart to use your key locally"}
+      {data.live ? "OpenAI connected" : "Local guidance"}
     </p>
   );
   return (
@@ -362,16 +365,9 @@ export default function App() {
       </header>
       <main className={home ? "home" : ""}>
         {home ? (
-          <div className="desk-intro">
-            <p>Application support</p>
-            <h1>Pick up a ticket or ask Optima</h1>
-            <div className="quiet-actions">
-              {actions.map((action) => (
-                <button key={action} onClick={() => open(action)}>
-                  {action}
-                </button>
-              ))}
-            </div>
+          <div className="intro">
+            <h1>What needs attention?</h1>
+            <p>Ask about an application, or set up the team that supports it.</p>
           </div>
         ) : (
           <div className="heading">
@@ -447,12 +443,12 @@ export default function App() {
                   {
                     kind: "thought",
                     title: "Optima is working",
-                    detail: "Checking the sample catalog for this application",
+                    detail: "Reading the application context",
                   },
                   {
                     kind: "search",
-                    title: "Looking through sample records",
-                    detail: "Incidents, changes, requests and CMDB",
+                    title: "Checking related records",
+                    detail: "Incidents, changes, requests, and the configuration item",
                   },
                 ]}
               />
@@ -473,45 +469,35 @@ export default function App() {
           </>
         )}
         {home && (
-          <div className="prompts">
-            {examples.map((example) => (
-              <button
-                key={example.label}
-                disabled={!user || !!pending}
-                onClick={() =>
-                  void send(example.prompt, {
-                    mode: example.mode,
-                    appId:
-                      apps.find((item) => example.pattern.test(item.name))
-                        ?.id ?? "",
-                  })
-                }
-              >
-                {example.label}
-              </button>
-            ))}
-          </div>
-        )}
-        {home && !!data.fixtures.length && (
-          <section className="catalog">
-            <h2>Sample records</h2>
-            {data.fixtures.map((row) => (
-              <button
-                key={row.number}
-                disabled={!user || !!pending}
-                onClick={() =>
-                  void send(`Look up ${row.number}. ${row.summary}`, {
-                    mode: row.kind === "Change" ? "Plan" : "Agent",
-                    appId: apps.find((item) => item.name.startsWith(row.app.split(" ")[0]))?.id ?? "",
-                  })
-                }
-              >
-                <b>{row.number}</b>
-                <span>{row.kind}</span>
-                <small>{row.summary}</small>
-              </button>
-            ))}
-          </section>
+          <>
+            <div className="suggestions">
+              {examples.map((example) => (
+                <button
+                  key={example.label}
+                  disabled={!user || !!pending}
+                  onClick={() =>
+                    void send(example.prompt, {
+                      mode: example.mode,
+                      appId:
+                        apps.find((item) => example.pattern.test(item.name))
+                          ?.id ?? "",
+                    })
+                  }
+                >
+                  {example.label}
+                </button>
+              ))}
+            </div>
+            <div className="starts">
+              {starts.map(({ icon: Icon, title, text }) => (
+                <button key={title} onClick={() => open(title)}>
+                  <Icon />
+                  <b>{title}</b>
+                  <small>{text}</small>
+                </button>
+              ))}
+            </div>
+          </>
         )}
         {!home && !chat && (
           <div className="search">
@@ -520,7 +506,7 @@ export default function App() {
           </div>
         )}
         {(home || page === "Sessions") && (
-          <section className={home ? "split" : "recent"}>
+          <section className="recent">
             <div className="recent">
               {home && (
                 <div className="heading">
@@ -586,29 +572,6 @@ export default function App() {
                 })
               )}
             </div>
-            {home && (
-              <aside className="harness-card">
-                <h2>Sample harness</h2>
-                <p>
-                  Open a saved example or run a prompt. Optima shows each sample
-                  lookup before the answer.
-                </p>
-                {sessions[0]?.messages.find((message) => message.steps)
-                  ?.steps && (
-                  <Trace
-                    steps={
-                      sessions[0].messages.find((message) => message.steps)!
-                        .steps!
-                    }
-                  />
-                )}
-                {sessions[0] && (
-                  <button onClick={() => go("Chat", sessions[0])}>
-                    Open example <ArrowRight />
-                  </button>
-                )}
-              </aside>
-            )}
           </section>
         )}
         {page === "Teams" && (
@@ -674,7 +637,7 @@ export default function App() {
             )}
           </section>
         )}
-        {!!user && status}
+        {!!user && !home && status}
       </main>
       <Dialog
         open={!!dialog}
