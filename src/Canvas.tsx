@@ -93,9 +93,11 @@ export default function Canvas({
       </div>
       {section === 'app' && (
         <p>
+          Team ID: <code>{team.id}</code>
+          <br />
           Application ID: <code>{app.id}</code>
           <br />
-          Share this ID with the administrator for ServiceNow and browser configuration.
+          Share these IDs with the administrator for ServiceNow and browser configuration.
         </p>
       )}
       {section === 'context' && (
