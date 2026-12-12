@@ -1,0 +1,61 @@
+import { Bot, ClipboardList, MessageCircle } from 'lucide-react'
+export const icons = { Ask: MessageCircle, Agent: Bot, Plan: ClipboardList }
+export type Mode = 'Ask' | 'Agent' | 'Plan'
+export type Application = {
+  id: string
+  name: string
+  type: string
+  context: string
+  browser: boolean
+  grants: string[]
+}
+type Person = { id: string; name: string }
+export type Team = {
+  id: string
+  name: string
+  role: 'Lead' | 'Member' | 'Pending' | 'Join'
+  members: (Person & { role: string })[]
+  requests: Person[]
+  apps: Application[]
+}
+export type Session = {
+  id: string
+  title: string
+  mode: Mode
+  appId: string
+  updated: number
+  running: boolean
+  messages: { role: 'user' | 'assistant'; text: string }[]
+}
+export type State = { user: string; teams: Team[]; sessions: Session[]; sample: boolean; live: boolean }
+export type Command = Record<string, string | boolean | undefined>
+export async function request(body?: Command): Promise<State> {
+  const res = await fetch(
+    '/api/workspace',
+    body
+      ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+      : { cache: 'no-store' },
+  )
+  const result = await res.json().catch(() => null)
+  if (!res.ok || !result) throw Error(result?.error || 'Couldn’t load your workspace. Please try again.')
+  return result
+}
+export const initials = (s: string) =>
+  s
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((x) => x[0])
+    .join('')
+    .toUpperCase()
+export function since(ms: number) {
+  const diff = Math.max(0, Math.floor((Date.now() - ms) / 60000))
+  return diff === 0
+    ? 'Just now'
+    : diff < 60
+      ? `${diff}m ago`
+      : diff < 1440
+        ? `${Math.floor(diff / 60)}h ago`
+        : diff < 2880
+          ? 'Yesterday'
+          : `${Math.floor(diff / 1440)}d ago`
+}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 92">
+ <defs>
+  <radialGradient id="helmet" cx=".4" cy=".26" r=".78"><stop stop-color="white"/><stop offset=".55" stop-color="#f5faff"/><stop offset=".8" stop-color="#c9e0ff"/><stop offset="1" stop-color="#779fea"/></radialGradient>
+  <linearGradient id="blue" x2=".3" y2="1"><stop stop-color="#5cdcff"/><stop offset=".49" stop-color="#167bff"/><stop offset="1" stop-color="#1238c5"/></linearGradient>
+  <linearGradient id="visor" x2=".1" y2="1"><stop stop-color="#153d7b"/><stop offset=".6" stop-color="#071c4c"/><stop offset="1" stop-color="#0e3268"/></linearGradient>
+ </defs>
+ <path stroke="#2061da" stroke-width="4" d="M50 13v13"/>
+ <circle cx="50" cy="10" r="7" fill="url(#blue)"/><circle cx="48" cy="8" r="2" fill="white" opacity=".8"/>
+ <rect x="2" y="40" width="96" height="28" rx="12" fill="url(#blue)"/>
+ <path d="M10 52Q10 19 50 19T90 52Q90 84 50 84T10 52Z" fill="url(#helmet)" stroke="#9dbeff" stroke-width="1.8"/>
+ <rect x="18" y="32" width="64" height="41" rx="20" fill="url(#visor)" stroke="#84b6ff" stroke-width="2"/>
+ <path d="M26 47Q30 35 49 37" stroke="#84caff" opacity=".3" stroke-width="2" fill="none" stroke-linecap="round"/>
+ <g fill="#6ceeff"><rect x="32" y="44" width="8" height="14" rx="4"/><rect x="60" y="44" width="8" height="14" rx="4"/></g>
+ <path d="M44 59Q50 66 56 59" stroke="#72edff" stroke-width="3.3" fill="none" stroke-linecap="round"/>
+</svg>
