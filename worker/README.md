@@ -5,7 +5,9 @@ Run from the project root with Python 3.12, Node, Docker Compose and the Node de
 ```sh
 python3 -m venv worker/.venv
 . worker/.venv/bin/activate
+# Upgrading a v1 environment? First run: pip uninstall github-copilot-sdk
 pip install -r worker/requirements.txt
+python -m copilot download-runtime
 python -m playwright install chromium --only-shell
 export OPS_PYTHON="$PWD/worker/.venv/bin/python"
 export POSTGRES_PASSWORD="$(openssl rand -hex 32)"
@@ -19,7 +21,7 @@ npm run dev
 
 Compose **requires** `POSTGRES_PASSWORD` (no fallback). Generate it only once, save it securely and reuse it for the volume; URL-encode any special characters in `DATABASE_URL`. Use the same exported environment for Node and Python. Run Node migrations **before** `worker/init.sql`: memory references `ops_sessions` and cascades on session deletion. The worker can also initialize memory on first lookup after migration. Without the database or embeddings, answers use recent history only.
 
-`python -m worker` reads one JSON task and emits `{"text":"..."}`. The GitHub Copilot SDK downloads its pinned runtime on first use. Each turn has an isolated temporary home, no model tools and no GitHub login. OpenAI receives the prompt, history, relevant scoped memory and evidence via BYOK (`OPENAI_MODEL` defaults to `gpt-4.1-mini`), plus prompt text for `text-embedding-3-small`. API billing applies. Do not put credentials in prompts or app context.
+`python -m worker` reads one JSON task and emits `{"text":"..."}`. Microsoft Copilot SDK v2 (`microsoft-copilot-sdk`) uses the `copilot` import namespace; never install both SDK packages in one environment. The worker explicitly spawns the pinned runtime over stdio instead of using in-process hosting. Each turn has an isolated temporary home, no model tools and no GitHub login. OpenAI receives the prompt, history, relevant scoped memory and evidence via BYOK (`OPENAI_MODEL` defaults to `gpt-4.1-mini`), plus prompt text for `text-embedding-3-small`. API billing applies. Do not put credentials in prompts or app context.
 
 ## Optional deployment mapping
 

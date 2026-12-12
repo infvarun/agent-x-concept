@@ -1,4 +1,4 @@
-github-copilot-sdk==1.0.35
+microsoft-copilot-sdk==2.0.12
 cryptography==51.0.1
 httpx==0.29.0
 playwright==1.66.0

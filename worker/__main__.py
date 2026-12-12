@@ -10,8 +10,8 @@ import tempfile
 
 import httpx
 import psycopg
-from copilot import ChildProcessRuntimeConnection, CopilotClient
-from copilot.generated.rpc import PermissionDecisionReject
+from copilot import CopilotClient, RuntimeConnection
+from copilot.rpc import PermissionDecisionReject
 
 from . import memory
 from .config import App, Task, deployment
@@ -29,30 +29,41 @@ async def complete(task: Task, prompt: str, key: str):
     scope = hashlib.sha256(json.dumps(task.scope).encode()).hexdigest()
     with tempfile.TemporaryDirectory(prefix=f"ops-{scope[:16]}-") as home:
         env = {"HOME": home, "TMPDIR": home, "PATH": os.defpath, "LANG": "C.UTF-8"}
+        model = os.getenv("OPENAI_MODEL", "").strip() or "gpt-4.1-mini"
         client = CopilotClient(
-            connection=ChildProcessRuntimeConnection(env=env),
+            runtime=RuntimeConnection.for_spawned_stdio(
+                env=env, working_directory=home, base_directory=home
+            ),
             mode="empty",
-            use_logged_in_user=False,
-            working_directory=home,
-            base_directory=home,
+            github={"use_logged_in_user": False},
         )
         async with client:
             session = await client.create_session(
                 session_id=scope,
                 working_directory=home,
                 config_directory=home,
-                available_tools=[],
-                excluded_tools=["builtin:*", "custom:*", "mcp:*"],
-                on_permission_request=lambda *_: PermissionDecisionReject(),
-                enable_session_telemetry=False,
-                infinite_sessions={"enabled": False},
-                model=os.getenv("OPENAI_MODEL", "").strip() or "gpt-4.1-mini",
-                provider={
-                    "type": "openai",
-                    "wire_api": "completions",
-                    "base_url": OPENAI,
-                    "api_key": key,
-                    "max_output_tokens": 2500,
+                tools={
+                    "available_tools": [],
+                    "excluded_tools": ["builtin:*", "custom:*", "mcp:*"],
+                },
+                permissions={"on_request": lambda *_: PermissionDecisionReject()},
+                github={"telemetry_enabled": False, "capi": {"enabled": False}},
+                state={"infinite_sessions": {"enabled": False}},
+                model=f"openai/{model}",
+                inference={
+                    "providers": [
+                        {
+                            "name": "openai",
+                            "type": "openai",
+                            "wire_api": "completions",
+                            "base_url": OPENAI,
+                            "api_key": key,
+                        }
+                    ],
+                    "models": [
+                        {"provider": "openai", "id": model, "max_output_tokens": 2500}
+                    ],
+                    "default_provider": "openai",
                 },
                 system_message={
                     "mode": "replace",
