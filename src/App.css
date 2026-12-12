@@ -964,6 +964,30 @@ main.home {
 .quiet-actions button:hover {
   background: #edf4ff;
 }
+.catalog {
+  margin: 18px 0 4px;
+}
+.catalog h2 {
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+.catalog button {
+  display: grid;
+  grid-template-columns: 118px 72px minmax(0, 1fr);
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 9px 2px;
+  border-bottom: 1px solid #e8eef6;
+}
+.catalog button:hover:not(:disabled) {
+  color: #0755ea;
+}
+.catalog small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .prompts {
   gap: 8px;
   flex-wrap: wrap;
@@ -1085,5 +1109,12 @@ main.home {
 @media (max-width: 800px) {
   .split {
     grid-template-columns: 1fr;
+  }
+  .catalog button {
+    grid-template-columns: 110px minmax(0, 1fr);
+  }
+  .catalog small {
+    grid-column: 1 / -1;
+    white-space: normal;
   }
 }

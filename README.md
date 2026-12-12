@@ -11,7 +11,16 @@ npm ci
 npm run dev
 ```
 
-Open the loopback address printed by Vite. With no configuration this runs as a **single simulated user**, with sample support sessions, offline guidance and persistent local PGlite storage. Keep the development server on loopback; it is not a multi-user authentication boundary. No API key is needed to explore it.
+Open the loopback address printed by Vite. With no configuration this runs as a **single simulated user**, with sample support sessions and persistent local PGlite storage. Keep the development server on loopback; it is not a multi-user authentication boundary.
+
+The OpenAI key saved for the hosted app does not reach a local dev server. To use your key locally, set it in that terminal and restart. Do not commit it or paste it into chat:
+
+```sh
+read -rsp 'OpenAI API key: ' OPENAI_API_KEY; export OPENAI_API_KEY
+npm run dev
+```
+
+Home lists sample incidents, changes, and requests. Open one. Optima asks OpenAI to look through that fixture catalog, shows each tool step, and then writes the answer. Without the variable, the same records still produce offline guidance.
 
 1. Create a team, or request membership and have a lead approve it via Notifications.
 2. Onboard a custom, SaaS or COTS application. Select canvas nodes to edit shared `context.md`, enable a browser check or give members access. Node positions are temporary; configuration is saved in the database.

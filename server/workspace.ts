@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { answer, live, type Message, type Task } from "./assistant.js";
-import { demonstrate } from "./harness.js";
+import { demonstrate, fixtures } from "./harness.js";
 import { transaction, type Query } from "./database.js";
 import {
   changeDirectory,
@@ -153,6 +153,7 @@ function state(viewer: Viewer, directory: Team[], sessions: Session[]) {
     teams,
     sample: viewer.sample,
     live: live(),
+    fixtures: fixtures(),
     sessions: sessions
       .filter((s) => !s.appId || available.has(s.appId))
       .map(({ runId, ...session }) => ({

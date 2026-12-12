@@ -32,7 +32,8 @@ export type Session = {
   running: boolean
   messages: { role: 'user' | 'assistant'; text: string; steps?: Step[] }[]
 }
-export type State = { user: string; teams: Team[]; sessions: Session[]; sample: boolean; live: boolean }
+export type Fixture = { app: string; kind: string; number: string; summary: string; state: string; owner: string }
+export type State = { user: string; teams: Team[]; sessions: Session[]; sample: boolean; live: boolean; fixtures: Fixture[] }
 export type Command = Record<string, string | boolean | undefined>
 export async function request(body?: Command): Promise<State> {
   const res = await fetch(

@@ -228,3 +228,54 @@ export function demonstrate(input: {
     evidence: evidence.join("\n").slice(0, 4000),
   };
 }
+
+export function fixtures() {
+  return books.flatMap((book) =>
+    (
+      [
+        ["Incident", book.incidents],
+        ["Change", book.changes],
+        ["Request", book.requests],
+      ] as const
+    ).flatMap(([kind, rows]) => rows.map((row) => ({ app: book.name, kind, ...row }))),
+  );
+}
+
+export function lookupFixture(appName: string, context: string, name: string, query: string) {
+  const book = bookFor(appName);
+  const needle = query.toLowerCase().slice(0, 120);
+  const pick = (rows: RecordRow[]) =>
+    rows.filter((row) => !needle || `${row.number} ${row.summary} ${row.state} ${row.owner}`.toLowerCase().includes(needle));
+  if (name === "search_incidents" || name === "search_changes" || name === "search_requests") {
+    const rows = pick(name === "search_incidents" ? book.incidents : name === "search_changes" ? book.changes : book.requests);
+    const label = name === "search_incidents" ? "incidents" : name === "search_changes" ? "changes" : "requests";
+    return {
+      step: {
+        kind: name === "search_changes" ? "ticket" : "search",
+        title: `Searched sample ${label}`,
+        detail: rows.map((row) => row.number).join(", ") || `No matching sample ${label}`,
+      } satisfies Step,
+      output: rows.map(line).join("\n") || `No sample ${label} matched.`,
+    };
+  }
+  if (name === "read_cmdb")
+    return { step: { kind: "read", title: "Read sample CMDB", detail: book.ci } satisfies Step, output: book.ci };
+  if (name === "read_context")
+    return {
+      step: { kind: "read", title: "Read context.md", detail: (context || "No runbook saved").slice(0, 180) } satisfies Step,
+      output: context || "No runbook saved.",
+    };
+  if (name === "draft_handoff")
+    return {
+      step: {
+        kind: "edit",
+        title: "Drafted sandbox/handoff.md",
+        detail: "Sample draft only. Nothing was written to ServiceNow.",
+      } satisfies Step,
+      output: "Include the draft in the answer. No file or ticket was changed.",
+    };
+  return {
+    step: { kind: "thought", title: "Skipped an unknown tool", detail: "Only the sample catalog tools are available." } satisfies Step,
+    output: "Unknown tool.",
+  };
+}

@@ -83,6 +83,7 @@ const empty: State = {
   live: false,
   teams: [],
   sessions: [],
+  fixtures: [],
 };
 
 export default function App() {
@@ -299,8 +300,8 @@ export default function App() {
       {data.sample ? "Sample workspace · " : ""}
       Sample harness
       {data.live
-        ? " · OpenAI summarizes the fixture results"
-        : " · fixture records only"}
+        ? " · OpenAI is calling the sample catalog"
+        : " · export OPENAI_API_KEY and restart to use your key locally"}
     </p>
   );
   return (
@@ -490,6 +491,27 @@ export default function App() {
               </button>
             ))}
           </div>
+        )}
+        {home && !!data.fixtures.length && (
+          <section className="catalog">
+            <h2>Sample records</h2>
+            {data.fixtures.map((row) => (
+              <button
+                key={row.number}
+                disabled={!user || !!pending}
+                onClick={() =>
+                  void send(`Look up ${row.number}. ${row.summary}`, {
+                    mode: row.kind === "Change" ? "Plan" : "Agent",
+                    appId: apps.find((item) => item.name.startsWith(row.app.split(" ")[0]))?.id ?? "",
+                  })
+                }
+              >
+                <b>{row.number}</b>
+                <span>{row.kind}</span>
+                <small>{row.summary}</small>
+              </button>
+            ))}
+          </section>
         )}
         {!home && !chat && (
           <div className="search">
