@@ -477,8 +477,9 @@ p[role='alert'] {
   letter-spacing: -1.25px;
 }
 .logo img {
-  width: 36px;
-  height: 36px;
+  width: auto;
+  height: 34px;
+  object-fit: contain;
 }
 .rail-top .icon {
   color: #67738c;
@@ -691,12 +692,6 @@ p[role='alert'] {
   height: 9px;
   border: 1.5px solid white;
   background: #2161f7;
-}
-.pfizer {
-  width: 110px;
-  padding-left: 21px;
-  margin-left: 6px;
-  border-left: 1px solid #dce3f0;
 }
 .matches > .line {
   width: 100%;
@@ -1093,7 +1088,25 @@ h1 em {
 .directory .line {
   padding: 20px 0;
 }
+.directory-help {
+  margin: -6px 0 16px;
+  color: #53647e;
+  line-height: 1.5;
+}
+.directory .tile {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 10px;
+  background: #eaf1ff;
+  color: var(--blue);
+}
+.directory .tile svg,
 .directory .line > .lucide {
+  width: 18px;
+  height: 18px;
   color: var(--blue);
 }
 .directory .line small {
@@ -1184,8 +1197,8 @@ h1 em {
     gap: 6px;
   }
   .logo img {
-    width: 30px;
-    height: 30px;
+    width: auto;
+    height: 26px;
   }
 }
 @media (max-width: 680px) {
@@ -1203,9 +1216,6 @@ h1 em {
   }
   .sky {
     height: 410px;
-  }
-  .pfizer {
-    display: none;
   }
   .welcome {
     margin-bottom: 24px;

@@ -80,6 +80,7 @@ export default function Canvas({
       <div className="canvas">
         <ReactFlow
           fitView
+          fitViewOptions={{ padding: 0.22 }}
           nodes={nodes.map((n) => ({ ...n, selected: n.id === section }))}
           nodesConnectable={false}
           onNodesChange={onNodesChange}
@@ -88,7 +89,7 @@ export default function Canvas({
           edges={nodes.slice(1).map((n) => ({ id: n.id, source: 'app', target: n.id, animated: true }))}
         >
           <Background />
-          <Controls showInteractive={false} />
+          <Controls showInteractive={false} orientation="horizontal" position="top-left" />
         </ReactFlow>
       </div>
       {section === 'app' && (

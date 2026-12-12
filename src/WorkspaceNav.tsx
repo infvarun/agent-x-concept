@@ -23,7 +23,7 @@ import {
   DropdownMenuItem,
 } from '@/components/ui/dropdown-menu'
 import { AppLogo } from './Artwork'
-import { initials, type Session, type Team } from './model'
+import { initials, sessionName, type Session, type Team } from './model'
 
 type Props = {
   page: string
@@ -41,14 +41,6 @@ type Props = {
   switchTeam: (id: string) => void
 }
 
-function shortTitle(s: Session) {
-  const first = s.messages[0]?.text ?? ''
-  if (first.startsWith('Investigate Salesforce login failures')) return 'Salesforce login failures'
-  if (first.startsWith('Plan Workday change')) return 'Workday maintenance plan'
-  if (first.startsWith('Review the failed SAP batch')) return 'Failed SAP batch jobs'
-  return s.title
-}
-
 export function WorkspaceNav({
   page,
   current,
@@ -64,24 +56,21 @@ export function WorkspaceNav({
   switchTeam,
   notifications,
 }: Props) {
-  const recent = sessions
-    .filter(
-      (s, i) =>
-        s.running ||
-        sessions.findIndex((other) => shortTitle(other) === shortTitle(s) && s.appId === other.appId) ===
-          i,
-    )
-    .slice(0, 5)
   const mine = teams.filter((t) => t.role === 'Lead' || t.role === 'Member')
   return (
     <>
       <aside className="rail" aria-label="Workspace sidebar" inert={collapsed}>
         <div className="rail-top">
           <button className="logo" onClick={() => go('Home')}>
-            <img src="/optima.svg" alt="" />
+            <img src="/pfizer.svg" alt="Pfizer" />
             Optima
           </button>
-          <button className="icon" title="Collapse sidebar" onClick={toggle}>
+          <button
+            className="icon"
+            title="Collapse sidebar"
+            aria-label="Collapse sidebar"
+            onClick={toggle}
+          >
             <PanelLeft />
           </button>
         </div>
@@ -112,7 +101,11 @@ export function WorkspaceNav({
               <div className="rail-label">
                 My applications
                 {current.role === 'Lead' && (
-                  <button title="Onboard an app" onClick={() => open('Onboard an app', current.id)}>
+                  <button
+                    title="Onboard an app"
+                    aria-label="Onboard an app"
+                    onClick={() => open('Onboard an app', current.id)}
+                  >
                     <Plus />
                   </button>
                 )}
@@ -137,11 +130,11 @@ export function WorkspaceNav({
           <section>
             <div className="rail-label">
               Recent sessions
-              <button title="All sessions" onClick={() => go('Sessions')}>
+              <button title="All sessions" aria-label="All sessions" onClick={() => go('Sessions')}>
                 <History />
               </button>
             </div>
-            {recent.map((s) => (
+            {sessions.map((s) => (
               <button
                 key={s.id}
                 title={s.messages[0]?.text.slice(0, 120)}
@@ -149,10 +142,10 @@ export function WorkspaceNav({
                 onClick={() => go('Chat', s)}
               >
                 {s.running ? <LoaderCircle className="animate-spin" /> : <MessageSquare />}
-                <span>{shortTitle(s)}</span>
+                <span>{sessionName(s)}</span>
               </button>
             ))}
-            {!recent.length && <small>Your sessions will appear here.</small>}
+            {!sessions.length && <small>Your sessions will appear here.</small>}
             {!!sessions.length && (
               <button className="more-sessions" onClick={() => go('Sessions')}>
                 View all <ArrowRight />
@@ -171,7 +164,12 @@ export function WorkspaceNav({
       </aside>
       <header className="bar">
         {collapsed && (
-          <button className="icon expand" title="Expand sidebar" onClick={toggle}>
+          <button
+            className="icon expand"
+            title="Expand sidebar"
+            aria-label="Expand sidebar"
+            onClick={toggle}
+          >
             <PanelLeft />
           </button>
         )}
@@ -179,7 +177,7 @@ export function WorkspaceNav({
           <Menu />
         </button>
         <button className="mobile-logo logo" onClick={() => go('Home')}>
-          <img src="/optima.svg" alt="" />
+          <img src="/pfizer.svg" alt="Pfizer" />
           Optima
         </button>
         <DropdownMenu>
@@ -207,14 +205,18 @@ export function WorkspaceNav({
           </DropdownMenuContent>
         </DropdownMenu>
         <div className="utilities">
-          <button className="icon" title="Help" onClick={() => open('Using Optima')}>
+          <button className="icon" title="Help" aria-label="Help" onClick={() => open('Using Optima')}>
             <CircleHelp />
           </button>
-          <button className="icon alert" title="Notifications" onClick={() => open('Notifications')}>
+          <button
+            className="icon alert"
+            title="Notifications"
+            aria-label="Notifications"
+            onClick={() => open('Notifications')}
+          >
             <Bell />
             {notifications > 0 && <i />}
           </button>
-          <img className="pfizer" src="/pfizer.svg" alt="Pfizer" />
         </div>
       </header>
     </>

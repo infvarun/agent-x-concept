@@ -81,3 +81,13 @@ export function since(ms: number) {
 }
 
 export const actions = ['Create a team', 'Onboard an app', 'Join a team']
+
+export function sessionName(s: Session) {
+  const first = s.messages[0]?.text ?? ''
+  if (/^Investigate (the )?Salesforce login failures/.test(first)) return 'Salesforce login failures'
+  if (first.startsWith('Plan Workday change')) return 'Workday maintenance plan'
+  if (first.startsWith('Review the failed SAP batch')) return 'Failed SAP batch jobs'
+  if (first.startsWith('Check SAP S/4HANA health')) return 'SAP application health'
+  if (first.startsWith('Review open Salesforce requests')) return 'Salesforce requests'
+  return s.title
+}

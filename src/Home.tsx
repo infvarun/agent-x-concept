@@ -37,7 +37,7 @@ export function Welcome({ open }: { open: Open }) {
           <span className="twinkle" />
           <span className="twinkle" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="center" className="w-56">
+        <DropdownMenuContent side="right" sideOffset={22} align="center" className="companion-menu w-56">
           <DropdownMenuItem onClick={() => open('Using Optima')}>
             <Sparkles />
             How Optima works

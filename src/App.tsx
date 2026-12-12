@@ -29,7 +29,7 @@ import { WorkspaceNav } from './WorkspaceNav'
 import { Atmosphere } from './Atmosphere'
 import { Welcome, Shortcuts, type Suggestion } from './Home'
 import { Trace } from './Trace'
-import { icons, actions } from './model'
+import { icons, actions, sessionName } from './model'
 import { request, since, type Mode, type State, type Session, type Command } from './model'
 import './App.css'
 
@@ -67,6 +67,7 @@ export default function App() {
   const [collapsed, collapse] = useState(false)
   const [workspaceId, switchWorkspace] = useState('')
   const composer = useRef<ComposerHandle>(null)
+  const suggestedApp = useRef('')
   const end = useRef<HTMLDivElement>(null)
   const sequence = useRef(0)
   const destination = useRef(0)
@@ -79,13 +80,21 @@ export default function App() {
   const session = sessions.find((s) => s.id === sessionId)
   const mine = teams.filter((t) => t.role === 'Lead' || t.role === 'Member')
   const current = mine.find((t) => t.id === workspaceId) ?? mine[0]
-  const recent = sessions.filter((s) => !s.appId || current?.apps.some((a) => a.id === s.appId))
+  const recent = sessions
+    .filter((s) => !s.appId || current?.apps.some((a) => a.id === s.appId))
+    .filter(
+      (s, i, list) =>
+        s.running ||
+        list.findIndex((other) => other.appId === s.appId && sessionName(other) === sessionName(s)) ===
+          i,
+    )
+    .slice(0, 5)
   const running = !!pending || sessions.some((s) => s.running)
   const chat = page === 'Chat'
   const home = page === 'Home'
   const matches = (s: string) => s.toLowerCase().includes(query.toLowerCase())
-  const visible = sessions.filter(
-    (s) => home || matches(s.title + ' ' + (apps.find((a) => a.id === s.appId)?.name ?? '')),
+  const visible = sessions.filter((s) =>
+    matches(sessionName(s) + ' ' + (apps.find((a) => a.id === s.appId)?.name ?? '')),
   )
 
   async function refresh() {
@@ -132,8 +141,8 @@ export default function App() {
     }
   }, [notice])
   useEffect(() => {
-    if (chat) end.current?.scrollIntoView({ block: 'nearest' })
-  }, [chat, session?.messages.length, pending])
+    if (chat && reveal) end.current?.scrollIntoView({ block: 'nearest' })
+  }, [chat, reveal, session?.messages.length])
   function open(name = '', target = '') {
     show(name)
     select(target)
@@ -141,6 +150,7 @@ export default function App() {
     report('')
   }
   function go(name: string, s?: Session, scope = '') {
+    suggestedApp.current = ''
     setReveal(false)
     const target = s?.appId ?? scope
     const selected = apps.find((a) => a.id === target)
@@ -183,7 +193,7 @@ export default function App() {
   function suggest({ mode, app, prompt }: Suggestion) {
     const example = current?.apps.find((a) => a.name === app)
     const selected = apps.find((a) => a.id === appId)
-    if (selected && selected.name !== app) {
+    if (!example || (selected && selected.id !== suggestedApp.current && selected.name !== app)) {
       const generic =
         mode === 'Plan'
           ? 'Plan a maintenance window with validation and rollback steps.'
@@ -194,7 +204,8 @@ export default function App() {
               : 'Check application health and summarize recent incidents.'
       composer.current?.suggest(generic)
     } else {
-      setApp(example?.id ?? '')
+      if (!selected || selected.id === suggestedApp.current) suggestedApp.current = example.id
+      setApp(example.id)
       composer.current?.suggest(prompt)
     }
     setMode(mode)
@@ -298,12 +309,15 @@ export default function App() {
           }}
         />
         {home && <Atmosphere />}
-        <main key={page} className={home ? 'home' : chat ? 'conversation' : 'directory'}>
+        <main
+          key={chat ? sessionId : page}
+          className={home ? 'home' : chat ? 'conversation' : 'directory'}
+        >
           {home ? (
             <Welcome open={open} />
           ) : (
             <div className="heading">
-              <h2>{chat ? (session?.title ?? 'Session') : page}</h2>
+              <h2>{chat ? (session ? sessionName(session) : 'Session') : page}</h2>
               {page === 'Teams' ? (
                 <>
                   <Button variant="outline" onClick={() => open(actions[2])}>
@@ -374,6 +388,7 @@ export default function App() {
                 mode={mode}
                 setMode={setMode}
                 setApp={(id) => {
+                  suggestedApp.current = ''
                   setApp(id)
                   const target = apps.find((a) => a.id === id)
                   if (target) switchWorkspace(target.team.id)
@@ -394,10 +409,19 @@ export default function App() {
             />
           )}
           {!home && !chat && (
-            <div className="search">
-              <Search />
-              {filter}
-            </div>
+            <>
+              <p className="directory-help">
+                {page === 'Applications'
+                  ? 'Start a session with an application, or open its canvas to review context and access.'
+                  : page === 'Teams'
+                    ? 'Manage your teams and request access to other workspaces.'
+                    : 'Continue a conversation or review the steps Optima took.'}
+              </p>
+              <div className="search">
+                <Search />
+                {filter}
+              </div>
+            </>
           )}
           {page === 'Sessions' && (
             <section className="recent">
@@ -418,7 +442,7 @@ export default function App() {
                           <span className={'badge ' + s.mode} title={s.mode}>
                             <Icon className={s.running ? 'animate-spin' : ''} />
                           </span>
-                          <b>{s.title}</b>
+                          <b title={s.messages[0]?.text.slice(0, 120)}>{sessionName(s)}</b>
                           <span className="scope">
                             {a ? (
                               <>
@@ -432,7 +456,10 @@ export default function App() {
                           <time>{s.running ? 'Running' : since(s.updated)}</time>
                         </button>
                         <DropdownMenu>
-                          <DropdownMenuTrigger className="icon" aria-label={`Options for ${s.title}`}>
+                          <DropdownMenuTrigger
+                            className="icon"
+                            aria-label={`Options for ${sessionName(s)}`}
+                          >
                             <Ellipsis />
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end" className="w-44">
@@ -461,7 +488,9 @@ export default function App() {
                 .filter((t) => matches(t.name))
                 .map((t) => (
                   <div className="line" key={t.id}>
-                    <Users />
+                    <span className="tile">
+                      <Users />
+                    </span>
                     <b className="grow">{t.name}</b>
                     {t.role === 'Join' || t.role === 'Pending' ? (
                       <Button
@@ -486,7 +515,9 @@ export default function App() {
                 .filter((a) => matches(a.name + ' ' + a.team.name))
                 .map((a) => (
                   <div className="line" key={a.id}>
-                    <AppLogo name={a.name} />
+                    <span className="tile">
+                      <AppLogo name={a.name} />
+                    </span>
                     <b className="grow">
                       {a.name}
                       <small>
@@ -513,7 +544,15 @@ export default function App() {
           if (!v) open()
         }}
       >
-        <DialogContent className={dialog === 'Application canvas' ? 'sm:max-w-2xl' : 'sm:max-w-md'}>
+        <DialogContent
+          className={
+            dialog === 'Application canvas'
+              ? 'sm:max-w-2xl'
+              : dialog === 'Navigation'
+                ? 'drawer'
+                : 'sm:max-w-md'
+          }
+        >
           <DialogTitle>{dialog}</DialogTitle>
           {dialog === 'Navigation' && (
             <div className="mobileNav">
@@ -526,7 +565,7 @@ export default function App() {
                 <Users />
                 My account
               </button>
-              {mine.length > 1 && (
+              {mine.length > 0 && (
                 <label>
                   Team workspace
                   <select
@@ -544,6 +583,20 @@ export default function App() {
                   </select>
                 </label>
               )}
+              {!!current?.apps.length && <small>My applications</small>}
+              {current?.apps.slice(0, 5).map((a) => (
+                <button key={a.id} onClick={() => go('Home', undefined, a.id)}>
+                  <AppLogo name={a.name} />
+                  <span>{a.name}</span>
+                </button>
+              ))}
+              {!!recent.length && <small>Recent sessions</small>}
+              {recent.map((s) => (
+                <button key={s.id} onClick={() => go('Chat', s)}>
+                  <History />
+                  <span>{sessionName(s)}</span>
+                </button>
+              ))}
             </div>
           )}
           {dialog === 'Search sessions' && (
@@ -559,14 +612,14 @@ export default function App() {
                 {sessions
                   .filter(
                     (s) =>
-                      matches(s.title + ' ' + (apps.find((a) => a.id === s.appId)?.name ?? '')) ||
+                      matches(sessionName(s) + ' ' + (apps.find((a) => a.id === s.appId)?.name ?? '')) ||
                       s.messages.some((m) => matches(m.text)),
                   )
                   .map((s) => (
                     <button className="line" key={s.id} onClick={() => go('Chat', s)}>
                       <History />
                       <span>
-                        {s.title}
+                        {sessionName(s)}
                         <small>
                           {apps.find((a) => a.id === s.appId)?.name ?? 'General'} · {since(s.updated)}
                         </small>
