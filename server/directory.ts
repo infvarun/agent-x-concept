@@ -53,7 +53,8 @@ export function validate(value: unknown): Command {
       !limits.has(field) ||
       typeof x !== 'string' ||
       x.length > limits.get(field)! ||
-      /[\u0000\ud800-\udfff]/u.test(x)
+      x.includes('\0') ||
+      /[\ud800-\udfff]/u.test(x)
     )
       throw new Problem('Unexpected or invalid field.')
   }

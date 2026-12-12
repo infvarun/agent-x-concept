@@ -86,7 +86,10 @@ function offline(task: Task, appName: string) {
 export async function answer(task: Task, appName: string) {
   const executable = python()
   const text = executable
-    ? await worker(executable, task)
+    ? await worker(executable, task).catch((error) => {
+        if (!process.env.OPENAI_API_KEY?.trim()) return offline(task, appName)
+        throw error
+      })
     : live()
       ? await respond(task, appName)
       : offline(task, appName)
@@ -94,5 +97,6 @@ export async function answer(task: Task, appName: string) {
   return text
     .trim()
     .slice(0, 16000)
-    .replace(/[\u0000\ud800-\udfff]/gu, '\ufffd')
+    .replaceAll('\0', '\ufffd')
+    .replace(/[\ud800-\udfff]/gu, '\ufffd')
 }
