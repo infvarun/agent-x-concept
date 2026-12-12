@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 172" fill="none">
+  <defs>
+    <radialGradient id="shell" cx=".43" cy=".26" r=".76">
+      <stop stop-color="#fff"/><stop offset=".54" stop-color="#f7fbff"/><stop offset=".78" stop-color="#ddeaff"/><stop offset=".94" stop-color="#aec3f8"/><stop offset="1" stop-color="#7396ec"/>
+    </radialGradient>
+    <radialGradient id="body" cx=".39" cy=".5" r=".67">
+      <stop stop-color="white"/><stop offset=".4" stop-color="#eaf4ff"/><stop offset=".76" stop-color="#aac7ff"/><stop offset="1" stop-color="#527ce1"/>
+    </radialGradient>
+    <linearGradient id="glass" x1=".23" y1="0" x2=".7" y2="1">
+      <stop stop-color="#314a8e"/><stop offset=".41" stop-color="#101e4c"/><stop offset=".8" stop-color="#071436"/><stop offset="1" stop-color="#133e8b"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop stop-color="#869ddb"/><stop offset=".28" stop-color="#b5d1ff"/><stop offset="1" stop-color="white"/>
+    </linearGradient>
+    <linearGradient id="ear" x2=".75" y2="1">
+      <stop stop-color="#a0edff"/><stop offset=".25" stop-color="#569bff"/><stop offset=".52" stop-color="#2052f4"/><stop offset=".87" stop-color="#1025bc"/><stop offset="1" stop-color="#547cff"/>
+    </linearGradient>
+    <radialGradient id="ball" cx=".27" cy=".19" r=".83">
+      <stop stop-color="#defdff"/><stop offset=".31" stop-color="#73befd"/><stop offset=".6" stop-color="#267aff"/><stop offset=".9" stop-color="#1d41ef"/><stop offset="1" stop-color="#124ed2"/>
+    </radialGradient>
+    <linearGradient id="light" x2="0" y2="1">
+      <stop stop-color="#beffff"/><stop offset=".57" stop-color="#51eaff"/><stop offset="1" stop-color="#319bff"/>
+    </linearGradient>
+    <filter id="blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3.3"/></filter>
+    <g id="eyes">
+      <rect width="11" height="21" rx="5.5" x="71" y="68" fill="url(#light)"/>
+      <rect width="11" height="21" rx="5.5" x="118" y="68" fill="url(#light)"/>
+    </g>
+    <g id="smile"><path d="M92 89q8 10 16 0" stroke="#64eaff" stroke-width="4.4" stroke-linecap="round"/></g>
+    <style>
+      @media(prefers-reduced-motion:no-preference){
+        .eyes{animation:blink 5.6s infinite;transform-origin:100px 78px}
+        @keyframes blink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.08)}}
+      }
+    </style>
+  </defs>
+  <g transform="rotate(-4 100 82)">
+    <path d="M62 119C61 166 87 165 101 165s39-7 39-48Z" fill="url(#body)" stroke="#a4bbf6"/>
+    <path d="M91 143q9 4 18 0" stroke="#286aff" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="99" cy="122" rx="37" ry="10" fill="#5676c4" opacity=".54" filter="url(#blur)"/>
+    <g transform="rotate(31 50 134)">
+      <ellipse cx="50" cy="135" rx="11" ry="21" fill="url(#shell)" stroke="#b6caff"/>
+    </g>
+    <g transform="rotate(41 162 122)">
+      <ellipse cx="162" cy="122" rx="12" ry="21" fill="url(#shell)" stroke="#b6caff"/>
+      <path d="M156 105q-7 6-5 19" stroke="white" stroke-width="2"/>
+    </g>
+    <path d="M100 30V14" stroke="#517de5" stroke-width="5"/><path d="M99 30V14" stroke="#bde8ff" stroke-width="2"/>
+    <circle cx="100" cy="12" r="9" fill="url(#ball)"/>
+    <rect x="12" y="56" width="176" height="45" rx="20" fill="url(#ear)"/>
+    <path d="M23 69q0-43 62-46 73-6 88 31c6 14 6 38-2 52-9 15-32 22-71 22-51 0-77-11-77-49Z" fill="url(#shell)" stroke="#b1c7ff" stroke-width="1.2"/>
+    <path d="M30 59Q41 24 101 26q47 0 63 21-28-20-64-17-52-1-70 29" fill="white"/>
+    <path d="M35 80q0-30 32-33c20-2 49-2 66 0 23 2 32 13 32 33 0 21-10 32-36 34-21 2-40 2-58 0-25-2-36-12-36-34Z" fill="url(#glass)" stroke="url(#edge)" stroke-width="4"/>
+    <path d="M43 72q4-20 32-20l47-1q23 1 29 10Q103 50 43 72" fill="white" opacity=".12"/>
+    <path d="M46 65q6-11 24-12" stroke="#b1e5ff" opacity=".44" stroke-width="2.5" stroke-linecap="round"/>
+    <g class="eyes"><use href="#eyes" filter="url(#blur)"/><use href="#eyes"/></g>
+    <use href="#smile" filter="url(#blur)"/><use href="#smile"/>
+  </g>
+</svg>

@@ -32,8 +32,22 @@ export type Session = {
   running: boolean
   messages: { role: 'user' | 'assistant'; text: string; steps?: Step[] }[]
 }
-export type Fixture = { app: string; kind: string; number: string; summary: string; state: string; owner: string }
-export type State = { user: string; teams: Team[]; sessions: Session[]; sample: boolean; live: boolean; fixtures: Fixture[] }
+export type Fixture = {
+  app: string
+  kind: string
+  number: string
+  summary: string
+  state: string
+  owner: string
+}
+export type State = {
+  user: string
+  teams: Team[]
+  sessions: Session[]
+  sample: boolean
+  live: boolean
+  fixtures: Fixture[]
+}
 export type Command = Record<string, string | boolean | undefined>
 export async function request(body?: Command): Promise<State> {
   const res = await fetch(
@@ -65,3 +79,5 @@ export function since(ms: number) {
           ? 'Yesterday'
           : `${Math.floor(diff / 1440)}d ago`
 }
+
+export const actions = ['Create a team', 'Onboard an app', 'Join a team']

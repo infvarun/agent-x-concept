@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { ArrowUp, Check, ChevronDown, LayoutGrid, Paperclip, X } from 'lucide-react'
+import { useRef, useState, useImperativeHandle, type Ref } from 'react'
+import { ArrowUp, Check, ChevronDown, LayoutGrid, Paperclip, X, LoaderCircle } from 'lucide-react'
 import {
   DropdownMenu as Menu,
   DropdownMenuTrigger as Trigger,
@@ -16,7 +16,9 @@ const descriptions = {
   Plan: 'Break down a task',
   Agent: 'Work through a request',
 }
+export type ComposerHandle = { suggest: (text: string) => void }
 type Props = {
+  ref: Ref<ComposerHandle>
   teams: Team[]
   appId: string
   mode: Mode
@@ -26,12 +28,33 @@ type Props = {
   busy: boolean
   submit: (text: string) => Promise<boolean>
 }
-export default function Composer({ teams, appId, mode, setApp, setMode, locked, busy, submit }: Props) {
+export default function Composer({
+  ref,
+  teams,
+  appId,
+  mode,
+  setApp,
+  setMode,
+  locked,
+  busy,
+  submit,
+}: Props) {
   const [text, write] = useState('')
   const [file, attach] = useState<{ name: string; text: string }>()
   const [error, report] = useState('')
   const upload = useRef<HTMLInputElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
+  useImperativeHandle(
+    ref,
+    () => ({
+      suggest(prompt) {
+        write(prompt)
+        report('')
+        input.current?.focus()
+      },
+    }),
+    [],
+  )
   const app = teams.flatMap((t) => t.apps).find((a) => a.id === appId)
   const Icon = icons[mode]
   async function send() {
@@ -49,7 +72,10 @@ export default function Composer({ teams, appId, mode, setApp, setMode, locked, 
       <Textarea
         ref={input}
         aria-label="Message Optima"
-        placeholder="Ask Optima about an application, a change, or a team..."
+        placeholder={
+          locked ? 'Ask a follow-up…' : 'Ask Optima about incidents, changes, or your applications…'
+        }
+        readOnly={busy}
         value={text}
         maxLength={12000}
         onChange={(e) => write(e.target.value)}
@@ -69,7 +95,7 @@ export default function Composer({ teams, appId, mode, setApp, setMode, locked, 
       {error && <p role="alert">{error}</p>}
       <div className="tools">
         <Menu>
-          <Trigger className="tool mode">
+          <Trigger className="tool mode" disabled={busy}>
             <Icon />
             {mode}
             <ChevronDown />
@@ -92,12 +118,12 @@ export default function Composer({ teams, appId, mode, setApp, setMode, locked, 
         </Menu>
         <Menu>
           <Trigger
-            disabled={locked}
+            disabled={locked || busy}
             className="tool picker"
             title={locked ? 'Start a new session to switch apps' : 'Application context'}
           >
             {app ? <AppLogo name={app.name} /> : <LayoutGrid />}
-            <span>{app?.name || (locked ? 'General' : 'Select application')}</span>
+            <span>{app?.name || (locked ? 'General' : 'Select app')}</span>
             {!locked && <ChevronDown />}
           </Trigger>
           <Options className="w-60">
@@ -145,6 +171,7 @@ export default function Composer({ teams, appId, mode, setApp, setMode, locked, 
         />
         <button
           className="icon attach"
+          disabled={busy}
           title="Attach text file · no secrets"
           aria-label="Attach text file"
           onClick={() => upload.current?.click()}
@@ -157,7 +184,7 @@ export default function Composer({ teams, appId, mode, setApp, setMode, locked, 
           aria-label="Send message"
           onClick={() => (text.trim() ? void send() : input.current?.focus())}
         >
-          <ArrowUp />
+          {busy ? <LoaderCircle className="animate-spin" /> : <ArrowUp />}
         </button>
       </div>
     </div>

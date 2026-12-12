@@ -1,4 +1,3 @@
-import { memo } from 'react'
 import { Boxes } from 'lucide-react'
 
 export function AppLogo({ name }: { name: string }) {
@@ -19,33 +18,6 @@ export function AppLogo({ name }: { name: string }) {
     )
   return <Boxes size={20} color="#356acf" />
 }
-
-export const Waves = memo(function Waves() {
-  return (
-    <svg aria-hidden className="waves" viewBox="0 0 1440 540" preserveAspectRatio="none">
-      <defs>
-        <linearGradient id="waveInk">
-          <stop stopColor="#2488ff" />
-          <stop offset=".35" stopColor="#55bbff" stopOpacity="0" />
-          <stop offset=".65" stopColor="#2f8dff" stopOpacity="0" />
-          <stop offset="1" stopColor="#267fff" />
-        </linearGradient>
-      </defs>
-      {Array.from({ length: 48 }, (_, i) => (
-        <path
-          key={i}
-          d={`M-20 ${125 + i * 5} C230 ${136 + i * 7}, 250 ${500 - i * 5}, 640 ${324 + i * 2} S1100 ${80 + i * 10} 1460 ${315 - i * 4.6}`}
-          stroke="url(#waveInk)"
-          fill="none"
-          strokeWidth={i % 6 === 0 ? 1.1 : 1.65}
-          strokeDasharray={i % 6 === 0 ? undefined : '0.2 6'}
-          strokeLinecap="round"
-          opacity={0.3 - i * 0.004}
-        />
-      ))}
-    </svg>
-  )
-})
 
 export function Illustration({ index: i }: { index: number }) {
   const [light, mid, dark] = [
