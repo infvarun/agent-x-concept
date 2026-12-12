@@ -49,7 +49,7 @@ export default function Composer({ teams, appId, mode, setApp, setMode, locked, 
       <Textarea
         ref={input}
         aria-label="Message Optima"
-        placeholder="Describe a ticket, change, or application..."
+        placeholder="Ask Optima about an application, a change, or a team..."
         value={text}
         maxLength={12000}
         onChange={(e) => write(e.target.value)}

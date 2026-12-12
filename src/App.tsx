@@ -107,6 +107,7 @@ export default function App() {
   const [error, report] = useState("");
   const [notice, tell] = useState("");
   const [reveal, setReveal] = useState(false);
+  const [mascotOpen, setMascotOpen] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const sequence = useRef(0);
   const destination = useRef(0);
@@ -159,6 +160,23 @@ export default function App() {
     };
   }, [running]);
   useEffect(() => {
+    if (!mascotOpen) return;
+    const close = (event: Event) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest(".topbar-center")) return;
+      setMascotOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMascotOpen(false);
+    };
+    window.addEventListener("pointerdown", close);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("pointerdown", close);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [mascotOpen]);
+  useEffect(() => {
     if (notice) {
       const timer = setTimeout(() => tell(""), 3000);
       return () => clearTimeout(timer);
@@ -175,6 +193,7 @@ export default function App() {
   }
   function go(name: string, s?: Session, scope = "") {
     setReveal(false);
+    setMascotOpen(false);
     destination.current++;
     open();
     setPage(name);
@@ -309,26 +328,58 @@ export default function App() {
   );
   return (
     <>
-      <header>
-        <button
-          className="icon hamburger"
-          aria-label="Navigation"
-          onClick={() => open("Navigation")}
-        >
-          <Menu />
-        </button>
-        <button className="wordmark" onClick={() => go("Home")}>
-          <img src="/pfizer.svg" alt="Pfizer" />
-          <span>Optima</span>
-        </button>
-        <nav>{nav()}</nav>
-        <button
-          className="mascot"
-          onClick={() => go("Home")}
-          title="New session"
-        >
-          <img src="/pilot.svg" alt="Optima home" />
-        </button>
+      <header className="topbar">
+        <div className="topbar-left">
+          <button
+            className="icon hamburger"
+            aria-label="Navigation"
+            onClick={() => open("Navigation")}
+          >
+            <Menu />
+          </button>
+          <button className="wordmark" onClick={() => go("Home")}>
+            <span className="brand-mark" aria-hidden>
+              O
+            </span>
+            <span>
+              <strong>Optima</strong>
+              <small>Pfizer Digital</small>
+            </span>
+          </button>
+          <nav>{nav()}</nav>
+        </div>
+        <div className="topbar-center">
+          <button
+            className="header-mascot"
+            aria-expanded={mascotOpen}
+            aria-haspopup="dialog"
+            title="How Optima can help"
+            onClick={() => setMascotOpen((open) => !open)}
+          >
+            <img src="/pilot.svg" alt="" />
+          </button>
+          {mascotOpen && (
+            <div className="mascot-menu" role="dialog" aria-label="How can Optima help you?">
+              <strong>How can I help you?</strong>
+              <small>Pick an action and I’ll take you there.</small>
+              {starts.map(({ icon: Icon, title, text }) => (
+                <button
+                  key={title}
+                  onClick={() => {
+                    setMascotOpen(false);
+                    open(title);
+                  }}
+                >
+                  <Icon />
+                  <span>
+                    {title}
+                    <small>{text}</small>
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
         <div className="utilities">
           <button
             className={
@@ -366,7 +417,9 @@ export default function App() {
       <main className={home ? "home" : ""}>
         {home ? (
           <div className="intro">
-            <h1>What needs attention?</h1>
+            <h1>
+              How can <em>Optima</em> help you today?
+            </h1>
             <p>Ask about an application, or set up the team that supports it.</p>
           </div>
         ) : (
@@ -471,6 +524,11 @@ export default function App() {
         {home && (
           <>
             <div className="suggestions">
+              {starts.map(({ title }) => (
+                <button key={title} onClick={() => open(title)}>
+                  {title}
+                </button>
+              ))}
               {examples.map((example) => (
                 <button
                   key={example.label}
@@ -488,15 +546,6 @@ export default function App() {
                 </button>
               ))}
             </div>
-            <div className="starts">
-              {starts.map(({ icon: Icon, title, text }) => (
-                <button key={title} onClick={() => open(title)}>
-                  <Icon />
-                  <b>{title}</b>
-                  <small>{text}</small>
-                </button>
-              ))}
-            </div>
           </>
         )}
         {!home && !chat && (
@@ -505,17 +554,31 @@ export default function App() {
             {filter}
           </div>
         )}
-        {(home || page === "Sessions") && (
+        {home && visible.length > 0 && (
+          <section className="jump" aria-label="Jump back in">
+            <div className="jump-head">
+              <span>Jump back in</span>
+              <button onClick={() => go("Sessions")}>
+                All history <ArrowRight />
+              </button>
+            </div>
+            <div className="jump-grid">
+              {visible.slice(0, 3).map((s) => {
+                const preview = s.messages.at(-1)?.text.replace(/\s+/g, " ").slice(0, 110);
+                return (
+                  <button key={s.id} onClick={() => go("Chat", s)}>
+                    <b>{s.title}</b>
+                    <p>{preview}</p>
+                    <small>{s.running ? "Running" : since(s.updated)}</small>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
+        {page === "Sessions" && (
           <section className="recent">
             <div className="recent">
-              {home && (
-                <div className="heading">
-                  <h2>Recent sessions</h2>
-                  <button onClick={() => go("Sessions")}>
-                    View all <ArrowRight />
-                  </button>
-                </div>
-              )}
               {!user && !error ? (
                 <LoaderCircle className="animate-spin mx-auto" />
               ) : !visible.length ? (
