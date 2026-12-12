@@ -103,6 +103,7 @@ test('scope, team, app grants, and personal session ownership are independent', 
   const [session] = (await workspace(member, send)).sessions
   assert.equal(session.running, false)
   assert.match(session.messages[1].text, /Offline guidance/)
+  assert.ok(session.messages[1].steps?.some((step) => step.kind === 'search'))
   const sessionId = session.id
   assert.deepEqual((await workspace(lead)).sessions, [])
   await assert.rejects(workspace(lead, { ...send, sessionId }), { status: 404 })
@@ -150,7 +151,8 @@ test('committed pending state is pollable, rejects duplicate sends and cannot re
     if (remove) assert.equal(final, undefined)
     else {
       assert.equal(final?.running, false)
-      assert.deepEqual(final?.messages[1], { role: 'assistant', text: 'Complete' })
+      assert.equal(final?.messages[1].text, 'Complete')
+      assert.ok(final?.messages[1].steps?.length)
     }
   }
 })

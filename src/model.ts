@@ -18,6 +18,11 @@ export type Team = {
   requests: Person[]
   apps: Application[]
 }
+export type Step = {
+  kind: 'thought' | 'search' | 'read' | 'edit' | 'browser' | 'ticket'
+  title: string
+  detail: string
+}
 export type Session = {
   id: string
   title: string
@@ -25,7 +30,7 @@ export type Session = {
   appId: string
   updated: number
   running: boolean
-  messages: { role: 'user' | 'assistant'; text: string }[]
+  messages: { role: 'user' | 'assistant'; text: string; steps?: Step[] }[]
 }
 export type State = { user: string; teams: Team[]; sessions: Session[]; sample: boolean; live: boolean }
 export type Command = Record<string, string | boolean | undefined>

@@ -33,7 +33,7 @@ Omit `sessionId` to start a conversation. An empty `appId` means general assista
 ## Assistant runtime
 
 - `OPS_PYTHON` locally selects a trusted Python executable. The server runs `-m worker` from the project root with a ten-minute timeout. It writes a JSON task containing server-authorized IDs, app context, browser permission, recent history, prompt and mode to stdin and expects `{ "text": "…" }` on stdout. The `general`/`general` ID pair is reserved for unscoped conversations; do not configure integrations for it.
-- Without the worker, `OPENAI_API_KEY` selects OpenAI Responses with optional `OPENAI_MODEL` (default `gpt-4.1-mini`). This sends the prompt, recent history and selected app context to OpenAI, with `store: false`. This path cannot operate a browser or retrieve live IT records.
+- Without the worker, Optima runs a sample harness. It selects fixture incidents, changes, requests and CMDB rows for the chosen application, records those steps, and never calls ServiceNow. `OPENAI_API_KEY` asks OpenAI to summarize that fixture evidence. `OPENAI_MODEL` defaults to `gpt-4.1-mini`. Requests use `store: false`.
 - Without a key, the server offers offline guidance if no worker answers. `live` indicates configuration (worker executable or provider key), not a successful provider health check.
 
 ## Checks

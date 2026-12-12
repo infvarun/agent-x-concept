@@ -1,4 +1,4 @@
-# OpsPilot
+# Optima
 
 A Vite/React application support workspace. Teams own applications; leads approve requests, promote other leads and grant access per application. Chat sessions belong to one person and cannot change application mid-conversation.
 
@@ -15,7 +15,7 @@ Open the loopback address printed by Vite. With no configuration this runs as a 
 
 1. Create a team, or request membership and have a lead approve it via Notifications.
 2. Onboard a custom, SaaS or COTS application. Select canvas nodes to edit shared `context.md`, enable a browser check or give members access. Node positions are temporary; configuration is saved in the database.
-3. Select an application on Home and choose Ask, Plan or Agent. Leave it unselected for a general question. A text attachment becomes part of the saved prompt. Never include secrets or unapproved information.
+3. On Home, try **Triage INC0012845**, **Plan CHG003421**, or **Review SAP batch jobs**. Optima shows each sample lookup, then the answer. You can also select another application and choose Ask, Plan or Agent. A text attachment becomes part of the saved prompt. Never include secrets or unapproved information.
 4. Return to Sessions to resume a conversation. Pending runs are stored before inference, not placed on a durable job queue. A server restart or hosting timeout can interrupt them.
 
 ## Local integrations

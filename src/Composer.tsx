@@ -48,8 +48,8 @@ export default function Composer({ teams, appId, mode, setApp, setMode, locked, 
     <div className="composer">
       <Textarea
         ref={input}
-        aria-label="Message OpsPilot"
-        placeholder="Ask anything about your applications, incidents, or operations..."
+        aria-label="Message Optima"
+        placeholder="Describe a ticket, change, or application..."
         value={text}
         maxLength={12000}
         onChange={(e) => write(e.target.value)}
