@@ -44,8 +44,10 @@ export default defineConfig({
   ],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: {
-    host: '127.0.0.1',
+    host: '0.0.0.0',
     port: 4276,
+    strictPort: true,
+    hmr: { host: '127.0.0.1', clientPort: 4276 },
     fs: {
       deny: [
         '.env*',
